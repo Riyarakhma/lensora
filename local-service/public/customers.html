@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F7F6F2">
+  <title>Pelanggan | LENSORA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lensora.css">
+</head>
+<body data-page="customers" data-crumb="Workspace / Pelanggan">
+
+<div class="shell">
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div id="topbar-mount"></div>
+
+    <main class="content">
+
+      <section class="page-head">
+        <div>
+          <span class="eyebrow">Manajemen pelanggan</span>
+          <h1 class="h-display">Pelanggan</h1>
+          <p class="lead">Data penyewa LENSORA. Nomor identitas disamarkan dan hanya terlihat saat mengedit.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" id="addBtn" type="button"><i data-icon="plus"></i> Tambah pelanggan</button>
+        </div>
+      </section>
+
+      <section class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px" aria-label="Ringkasan pelanggan">
+        <article class="card stat">
+          <div class="stat-top"><span class="stat-label">Total pelanggan</span><span class="stat-icon"><i data-icon="users"></i></span></div>
+          <div class="stat-value" id="totalCustomers">0</div>
+          <div class="stat-note">Terdaftar di LENSORA</div>
+        </article>
+        <article class="card stat">
+          <div class="stat-top"><span class="stat-label">Terakhir ditambahkan</span><span class="stat-icon"><i data-icon="user"></i></span></div>
+          <div class="stat-value" id="latestCustomer" style="font-size:22px;margin:24px 0 10px;line-height:1.2">—</div>
+          <div class="stat-note">Pelanggan terbaru</div>
+        </article>
+      </section>
+
+      <section class="toolbar" aria-label="Pencarian">
+        <div class="search">
+          <i data-icon="search"></i>
+          <input class="input" id="searchCustomer" type="search" placeholder="Cari nama, nomor telepon, atau email" aria-label="Cari pelanggan">
+        </div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="table-wrap" id="tableMount"></div>
+        <div id="pagerMount"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal tambah / edit pelanggan -->
+<dialog class="modal" id="customerModal" aria-labelledby="modalTitle">
+  <form id="customerForm" novalidate>
+    <div class="modal-head">
+      <h3 id="modalTitle">Tambah pelanggan</h3>
+      <button class="icon-btn" type="button" id="closeModal" aria-label="Tutup"><i data-icon="x"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="c-name">Nama lengkap</label>
+          <input class="input" id="c-name" name="name" placeholder="Nama sesuai identitas" autocomplete="off">
+          <span class="err"></span>
+        </div>
+
+        <div class="field">
+          <label for="c-phone">Nomor telepon</label>
+          <input class="input" id="c-phone" name="phone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="off">
+          <span class="err"></span>
+        </div>
+
+        <div class="field">
+          <label for="c-email">Email <span class="opt">· opsional</span></label>
+          <input class="input" id="c-email" name="email" type="email" placeholder="nama@email.com" autocomplete="off">

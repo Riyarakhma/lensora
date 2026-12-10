@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F7F6F2">
+  <title>Katalog | LENSORA</title>
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="css/katalog.css">
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap strip-in">
+    <span>Capture Moments. Manage Everything.</span>
+    <a href="index.html">Panel admin</a>
+  </div>
+</div>
+
+<div class="sticky">
+  <header class="head">
+    <div class="wrap head-in">
+      <a class="brand" href="katalog.html" aria-label="LENSORA">
+        <img src="img/logo.png" alt="" width="44" height="44">
+        <span>LENSORA</span>
+      </a>
+
+      <form class="search" id="searchForm" role="search" autocomplete="off">
+        <i data-icon="search"></i>
+        <input id="searchInput" type="search" placeholder="Cari kamera, merek, atau kategori" aria-label="Cari kamera">
+      </form>
+
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="Buka keranjang">
+        <i data-icon="cart"></i>
+        <span class="cart-label">Keranjang</span>
+        <span class="cart-count" id="cartCount" hidden>0</span>
+      </button>
+    </div>
+  </header>
+  <nav class="cats" aria-label="Kategori">
+    <div class="wrap"><div class="cats-row" id="cats"></div></div>
+  </nav>
+</div>
+
+<main class="wrap">
+
+  <!-- Banner geser otomatis -->
+  <section class="hero" aria-roledescription="carousel" aria-label="Sorotan">
+    <div class="hero-track" id="heroTrack"></div>
+    <div class="hero-ctrl">
+      <div class="dots" id="heroDots"></div>
+      <div class="arrows">
+        <button class="round" id="heroPrev" type="button" aria-label="Sebelumnya"><i data-icon="left"></i></button>
+        <button class="round" id="heroNext" type="button" aria-label="Berikutnya"><i data-icon="right"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Baru ditambahkan: kartu geser otomatis -->
+  <section class="block" id="newBlock" hidden>
+    <div class="block-head">
+      <h2>Baru ditambahkan</h2>
+      <div class="arrows">
+        <button class="round" id="railPrev" type="button" aria-label="Geser kiri"><i data-icon="left"></i></button>
+        <button class="round" id="railNext" type="button" aria-label="Geser kanan"><i data-icon="right"></i></button>
+      </div>
+    </div>
+    <div class="rail" id="rail"></div>
+  </section>
+
+  <!-- Katalog -->
+  <section class="block" id="catalog">
+    <div class="block-head">
+      <h2>Semua kamera <span class="count" id="resultCount"></span></h2>
+      <select class="sort" id="sortBy" aria-label="Urutkan">
+        <option value="new">Terbaru</option>
+        <option value="price-asc">Harga terendah</option>
+        <option value="price-desc">Harga tertinggi</option>
+        <option value="name">Nama A–Z</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="more" id="moreWrap" hidden><button class="btn ghost" id="moreBtn" type="button">Tampilkan lebih banyak</button></div>
+  </section>
+
+  <!-- Cara menyewa (urutan langkah yang sebenarnya) -->
+  <section class="block steps" id="steps">
+    <h2>Cara menyewa</h2>
+    <ol class="steps-list">
+      <li><b>1</b><div><h3>Pilih kamera</h3><p>Telusuri katalog lalu tambahkan unit yang kamu butuhkan.</p></div></li>
+      <li><b>2</b><div><h3>Atur lama sewa</h3><p>Tentukan jumlah hari, total biaya dihitung otomatis.</p></div></li>
+      <li><b>3</b><div><h3>Kirim ke admin</h3><p>Salin ringkasan pesanan dan kirimkan ke admin LENSORA.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="block" id="brandBlock" hidden>
+    <h2>Merek tersedia</h2>
+    <div class="brands" id="brands"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="brand"><img src="img/logo.png" alt="" width="40" height="40"><span>LENSORA</span></div>
+    <span>© 2026 LENSORA · Camera Rental System</span>
+  </div>
+</footer>
+
+<!-- Detail kamera -->
+<dialog class="modal" id="detail" aria-labelledby="dName"></dialog>
+
+<!-- Keranjang -->
+<dialog class="drawer" id="cart" aria-labelledby="cartTitle">
+  <div class="drawer-head">
+    <h3 id="cartTitle">Keranjang</h3>
+    <button class="round" id="cartClose" type="button" aria-label="Tutup"><i data-icon="x"></i></button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot"></div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="js/katalog.js"></script>
+</body>
+</html>

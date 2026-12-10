@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F7F6F2">
+  <title>Data Kamera | LENSORA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lensora.css">
+</head>
+<body data-page="cameras" data-crumb="Workspace / Data Kamera">
+
+<div class="shell">
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div id="topbar-mount"></div>
+
+    <main class="content">
+
+      <section class="page-head">
+        <div>
+          <span class="eyebrow">Inventaris</span>
+          <h1 class="h-display">Data Kamera</h1>
+          <p class="lead">Kelola koleksi kamera, lensa, dan perlengkapan yang tersedia untuk disewa.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" id="addBtn" type="button"><i data-icon="plus"></i> Tambah kamera</button>
+        </div>
+      </section>
+
+      <section class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px" aria-label="Ringkasan inventaris">
+        <article class="card stat">
+          <div class="stat-top"><span class="stat-label">Jenis kamera</span><span class="stat-icon"><i data-icon="camera"></i></span></div>
+          <div class="stat-value" id="totalCameras">0</div>
+          <div class="stat-note">Koleksi terdaftar</div>
+        </article>
+        <article class="card stat">
+          <div class="stat-top"><span class="stat-label">Total unit</span><span class="stat-icon"><i data-icon="box"></i></span></div>
+          <div class="stat-value" id="totalStock">0</div>
+          <div class="stat-note">Seluruh stok inventaris</div>
+        </article>
+      </section>
+
+      <section class="toolbar" aria-label="Pencarian dan filter">
+        <div class="search">
+          <i data-icon="search"></i>
+          <input class="input" id="searchCamera" type="search" placeholder="Cari nama, merek, atau kategori" aria-label="Cari kamera">
+        </div>
+
+        <div class="filter-wrap">
+          <button class="btn btn-ghost filter-btn" id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPanel">
+            <i data-icon="sliders"></i> Filter <span class="filter-count" id="filterCount" hidden>0</span>
+          </button>
+          <div class="filter-panel" id="filterPanel" hidden>
+            <div class="field">
+              <label for="filterCategory">Kategori</label>
+              <select class="select" id="filterCategory"><option value="">Semua kategori</option></select>
+            </div>
+            <div class="field">
+              <label for="filterBrand">Merek</label>
+              <select class="select" id="filterBrand"><option value="">Semua merek</option></select>
+            </div>
+            <div class="field">
+              <label for="sortBy">Urutkan</label>
+              <select class="select" id="sortBy">
+                <option value="newest">Terbaru</option>
+                <option value="price-asc">Harga terendah</option>
+                <option value="price-desc">Harga tertinggi</option>
+                <option value="name">Nama A–Z</option>
+              </select>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="filterReset" type="button">Atur ulang</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="cameraGrid" aria-live="polite"></section>
+      <div id="pagerMount"></div>
+
+    </main>
+  </div>
+</div>
+
+<dialog class="modal" id="cameraModal" aria-labelledby="modalTitle">
+  <form id="cameraForm" novalidate>
+    <div class="modal-head">
+      <h3 id="modalTitle">Tambah kamera</h3>
+      <button class="icon-btn" type="button" id="closeModal" aria-label="Tutup"><i data-icon="x"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="f-name">Nama kamera</label>
+          <input class="input" id="f-name" name="name" placeholder="Sony A7 III" autocomplete="off">
+          <span class="err"></span>
+        </div>
+
+        <div class="field">
+          <label for="f-brand">Merek</label>
+          <input class="input" id="f-brand" name="brand" placeholder="Sony" autocomplete="off">
+          <span class="err"></span>
+        </div>
+
+        <div class="field">
+          <label for="f-category">Kategori</label>
+          <select class="select" id="f-category" name="category">
+            <option value="Mirrorless">Mirrorless</option>
+            <option value="DSLR">DSLR</option>
+            <option value="Action Camera">Action Camera</option>
+            <option value="Lens">Lensa</option>
+            <option value="Accessories">Aksesori</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-rate">Harga sewa per hari (Rp)</label>
+          <input class="input" id="f-rate" name="daily_rate" type="number" min="1" step="1000" inputmode="numeric" placeholder="250000">
+          <span class="err"></span>
+        </div>
+
+        <div class="field">
+          <label for="f-stock">Jumlah stok (unit)</label>
+          <input class="input" id="f-stock" name="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="3">
+          <span class="err"></span>
+        </div>
+
+        <div class="field span-2">
+          <span class="label">Foto kamera <span class="opt">· JPG, PNG, atau WEBP, maks. 5 MB</span></span>
+          <div class="drop" id="drop">
+            <input type="file" id="cameraImage" name="image" accept="image/jpeg,image/png,image/webp" aria-label="Pilih foto kamera">
+            <div class="drop-preview" id="dropPreview"><i data-icon="image"></i></div>
+            <div class="drop-text">
+              <strong id="dropTitle">Pilih atau seret foto ke sini</strong>
+              <span id="dropHint">Foto produk dengan latar bersih terlihat paling baik.</span>
+            </div>
+            <button class="btn btn-ghost btn-sm drop-remove" type="button" id="removeImage" hidden>Batalkan</button>
+          </div>
+          <span class="err" id="imageErr"></span>
+        </div>
+
+        <div class="field span-2">
+          <label for="f-desc">Deskripsi <span class="opt">· opsional</span></label>
+          <textarea class="textarea" id="f-desc" name="description" rows="3" placeholder="Sensor, kelengkapan paket, catatan penyewaan"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" id="cancelForm">Batal</button>
+      <button class="btn btn-primary" type="submit" id="submitBtn">Simpan kamera</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/layout.js"></script>
+<script src="js/cameras.js"></script>
+<script src="js/filter-menu.js"></script>
+</body>
+</html>

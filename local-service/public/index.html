@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F7F6F2">
+  <title>Dashboard | LENSORA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lensora.css">
+</head>
+<body data-page="dashboard" data-crumb="Workspace / Dashboard">
+
+<div class="shell">
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div id="topbar-mount"></div>
+
+    <main class="content">
+
+      <section class="page-head">
+        <div>
+          <div class="tagline-line">Capture Moments. Manage Everything.</div>
+          <h1 class="h-display" id="greeting">Selamat datang</h1>
+          <p class="lead">Ringkasan inventaris dan aktivitas rental LENSORA hari ini.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" id="refreshBtn" type="button">
+            <i data-icon="refresh"></i> Muat ulang
+          </button>
+          <a class="btn btn-ghost" href="customers.html?new=1"><i data-icon="users"></i> Tambah pelanggan</a>
+          <a class="btn btn-primary" href="cameras.html?new=1"><i data-icon="plus"></i> Tambah kamera</a>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Statistik utama">
+        <article class="card stat">
+          <div class="stat-top">
+            <span class="stat-label">Jenis kamera</span>
+            <span class="stat-icon"><i data-icon="camera"></i></span>
+          </div>
+          <div class="stat-value" id="statTypes">0</div>
+          <div class="stat-note">Model terdaftar di katalog</div>
+        </article>
+
+        <article class="card stat">
+          <div class="stat-top">
+            <span class="stat-label">Total unit</span>
+            <span class="stat-icon"><i data-icon="box"></i></span>
+          </div>
+          <div class="stat-value" id="statUnits">0</div>
+          <div class="stat-note">Seluruh stok inventaris</div>
+        </article>
+
+        <article class="card stat">
+          <div class="stat-top">
+            <span class="stat-label">Pelanggan</span>
+            <span class="stat-icon"><i data-icon="users"></i></span>
+          </div>
+          <div class="stat-value" id="statCustomers">0</div>
+          <div class="stat-note">Terdaftar di sistem</div>
+        </article>
+
+        <article class="card stat">
+          <div class="stat-top">
+            <span class="stat-label">Penyewaan aktif</span>
+            <span class="stat-icon"><i data-icon="clipboard"></i></span>
+          </div>
+          <div class="stat-value is-empty" id="statRentals">—</div>
+          <div class="stat-note">Aktif setelah modul penyewaan dibuat</div>
+        </article>
+      </section>
+
+      <section class="grid-2">
+        <article class="card card-pad">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">Inventaris</span>
+              <h2 class="h-title">Kamera terbaru</h2>
+            </div>
+            <a class="link" href="cameras.html">Lihat semua <i data-icon="arrow"></i></a>
+          </div>
+          <div id="recentCameras"></div>
+        </article>
+
+        <article class="card card-pad">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">Komposisi</span>
+              <h2 class="h-title">Unit per kategori</h2>
+            </div>
+          </div>
+          <div id="categoryBars"></div>
+        </article>
+      </section>
+
+      <section class="grid-2b">
+        <article class="card card-pad">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">Keuangan</span>
+              <h2 class="h-title">Pendapatan</h2>
+            </div>
+          </div>
+          <div class="state compact">
+            <div class="state-icon"><i data-icon="trend"></i></div>
+            <h4>Belum ada pendapatan</h4>
+            <p>Grafik muncul otomatis setelah transaksi dan pembayaran tercatat.</p>
+          </div>
+        </article>
+
+        <article class="card card-pad">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">Aktivitas</span>
+              <h2 class="h-title">Transaksi terbaru</h2>
+            </div>
+          </div>
+          <div class="state compact">
+            <div class="state-icon"><i data-icon="receipt"></i></div>
+            <h4>Belum ada transaksi</h4>
+            <p>Penyewaan yang dibuat akan tampil di sini beserta statusnya.</p>
+          </div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/layout.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
