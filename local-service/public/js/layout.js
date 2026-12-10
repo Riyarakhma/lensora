@@ -5,7 +5,7 @@
 
   // 1. KONFIGURASI -> ubah di SINI saja saat cloud sudah di-deploy
   const CONFIG = {
-    CLOUD_URL: window.LENSORA_CLOUD_URL || "http://localhost:4000",
+    CLOUD_URL: window.LENSORA_CLOUD_URL || "https://lensora-mu.vercel.app",
     LOCAL_URL: ""
   };
 

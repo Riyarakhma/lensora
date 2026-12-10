@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const CLOUD_URL = window.LENSORA_CLOUD_URL || "http://localhost:4000";
+  const CLOUD_URL = window.LENSORA_CLOUD_URL || "https://lensora-mu.vercel.app";
   const API = CLOUD_URL + "/api/cameras";
   const CART_KEY = "lensora_cart_v1";
 
