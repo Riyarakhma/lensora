@@ -5,7 +5,7 @@
 
   const API = L.CONFIG.CLOUD_URL + "/api/cameras";
   const PER_PAGE = 9;
-  const MAX_SIZE = 5 * 1024 * 1024;
+  const MAX_SIZE = 4 * 1024 * 1024;
   const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 
   const $ = (id) => document.getElementById(id);
@@ -177,7 +177,7 @@
   function handleFile(file) {
     if (!file) return;
     if (!ALLOWED.includes(file.type)) { clearNewImage(); imageError("Format foto harus JPG, PNG, atau WEBP."); return; }
-    if (file.size > MAX_SIZE)        { clearNewImage(); imageError("Ukuran foto maksimal 5 MB."); return; }
+    if (file.size > MAX_SIZE)        { clearNewImage(); imageError("Ukuran foto maksimal 4 MB."); return; }
     imageError("");
     if (blobURL) URL.revokeObjectURL(blobURL);
     blobURL = URL.createObjectURL(file);

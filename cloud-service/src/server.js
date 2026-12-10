@@ -18,7 +18,9 @@ const PORT = process.env.PORT || 4000;
 // FOLDER UPLOAD
 // =====================================
 
-const uploadDir = path.join(__dirname, "../uploads");
+const uploadDir = process.env.VERCEL
+  ? "/tmp/uploads"
+  : path.join(__dirname, "../uploads");
 
 fs.mkdirSync(uploadDir, { recursive: true });
 
@@ -48,7 +50,7 @@ const upload = multer({
   storage,
 
   limits: {
-    fileSize: 5 * 1024 * 1024
+    fileSize: 4 * 1024 * 1024
   },
 
   fileFilter: (req, file, cb) => {
@@ -99,6 +101,22 @@ app.use(cors());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Vercel (serverless): pastikan tabel siap sebelum request pertama dilayani
+let dbReady = null;
+
+app.use((req, res, next) => {
+  if (!process.env.VERCEL) {
+    return next();
+  }
+
+  dbReady = dbReady || initDb();
+
+  dbReady.then(() => next()).catch((error) => {
+    dbReady = null;
+    next(error);
+  });
+});
 
 app.use(
   "/uploads",
@@ -506,7 +524,7 @@ app.use((error, req, res, next) => {
 
     if (error.code === "LIMIT_FILE_SIZE") {
       return res.status(400).json({
-        message: "Ukuran foto maksimal 5 MB."
+        message: "Ukuran foto maksimal 4 MB."
       });
     }
 
@@ -554,4 +572,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+module.exports = app;
