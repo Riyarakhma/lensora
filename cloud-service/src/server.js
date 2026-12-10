@@ -9,6 +9,7 @@ const multer = require("multer");
 const crypto = require("crypto");
 
 const { pool, initDb } = require("./db");
+const { isRemote, fileUrl, offload, removeRemote } = require("./storage");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -70,6 +71,10 @@ const upload = multer({
 // =====================================
 
 async function removeUploadFile(imageUrl) {
+  if (isRemote(imageUrl)) {
+    return removeRemote(imageUrl);
+  }
+
   if (!imageUrl || !imageUrl.startsWith("/uploads/")) {
     return;
   }
@@ -170,6 +175,7 @@ app.get("/api/cameras/:id", async (req, res) => {
 app.post(
   "/api/cameras",
   upload.single("image"),
+  offload,
   async (req, res) => {
 
     const {
@@ -182,7 +188,7 @@ app.post(
     } = req.body;
 
     const image_url = req.file
-      ? `/uploads/${req.file.filename}`
+      ? fileUrl(req.file)
       : null;
 
     // VALIDASI DATA
@@ -253,6 +259,7 @@ app.post(
 app.put(
   "/api/cameras/:id",
   upload.single("image"),
+  offload,
   async (req, res) => {
 
     const {
@@ -265,7 +272,7 @@ app.put(
     } = req.body;
 
     const newImageUrl = req.file
-      ? `/uploads/${req.file.filename}`
+      ? fileUrl(req.file)
       : null;
 
     // VALIDASI DATA
@@ -494,7 +501,7 @@ app.use((error, req, res, next) => {
 
   if (error instanceof multer.MulterError) {
     if (req.file) {
-      removeUploadFile(`/uploads/${req.file.filename}`);
+      removeUploadFile(fileUrl(req.file));
     }
 
     if (error.code === "LIMIT_FILE_SIZE") {
