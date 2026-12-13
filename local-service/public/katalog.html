@@ -7,13 +7,16 @@
   <title>Katalog | LENSORA</title>
   <link rel="icon" type="image/png" href="img/logo.png">
   <link rel="stylesheet" href="css/katalog.css">
+  <link rel="stylesheet" href="css/pesanan.css">
 </head>
 <body>
 
 <div class="strip">
   <div class="wrap strip-in">
     <span>Capture Moments. Manage Everything.</span>
-    <a href="index.html">Panel admin</a>
+    <div class="strip-links">
+      <button class="strip-btn" id="trackOpen" type="button">Lacak pesanan</button>
+    </div>
   </div>
 </div>
 
@@ -89,7 +92,7 @@
     <ol class="steps-list">
       <li><b>1</b><div><h3>Pilih kamera</h3><p>Telusuri katalog lalu tambahkan unit yang kamu butuhkan.</p></div></li>
       <li><b>2</b><div><h3>Atur lama sewa</h3><p>Tentukan jumlah hari, total biaya dihitung otomatis.</p></div></li>
-      <li><b>3</b><div><h3>Kirim ke admin</h3><p>Salin ringkasan pesanan dan kirimkan ke admin LENSORA.</p></div></li>
+      <li><b>3</b><div><h3>Kirim pesanan</h3><p>Isi nama, nomor HP, dan tanggal sewa. Admin mengonfirmasi, kamu bisa melacak statusnya.</p></div></li>
     </ol>
   </section>
 
@@ -119,8 +122,15 @@
   <div class="drawer-foot" id="cartFoot"></div>
 </dialog>
 
+<!-- Formulir pesan -->
+<dialog class="modal" id="checkout" aria-labelledby="checkoutTitle"></dialog>
+
+<!-- Lacak pesanan -->
+<dialog class="modal" id="track" aria-label="Lacak pesanan"></dialog>
+
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="js/katalog.js"></script>
+<script src="js/pesan.js"></script>
 </body>
 </html>

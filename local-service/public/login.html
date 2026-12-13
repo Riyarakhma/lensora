@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F7F6F2">
+  <meta name="robots" content="noindex">
+  <title>Masuk admin | LENSORA</title>
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="css/katalog.css">
+  <link rel="stylesheet" href="css/kelola.css">
+  <link rel="stylesheet" href="css/pesanan.css">
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body class="login-body">
+
+<main>
+  <form class="login-card" id="loginForm" novalidate>
+    <a class="brand" href="katalog.html" aria-label="LENSORA">
+      <img src="img/logo.png" alt="" width="44" height="44">
+      <span>LENSORA</span>
+    </a>
+
+    <div>
+      <h1>Masuk admin</h1>
+      <p class="sub">Khusus pengelola LENSORA.</p>
+    </div>
+
+    <div class="field" id="pwField">
+      <label for="password">Kata sandi</label>
+      <div class="pw">
+        <input class="input" id="password" name="password" type="password" autocomplete="current-password" autofocus>
+        <button class="link-btn" id="togglePw" type="button">Tampilkan</button>
+      </div>
+      <span class="err" id="pwError" role="alert"></span>
+    </div>
+
+    <button class="btn dark" id="loginBtn" type="submit">Masuk</button>
+    <a class="back" href="katalog.html">Kembali ke katalog</a>
+  </form>
+</main>
+
+<script src="js/login.js"></script>
+</body>
+</html>

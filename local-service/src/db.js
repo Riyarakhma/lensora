@@ -72,6 +72,13 @@ if (!itemColumns.some((column) => column.name === "released")) {
   db.exec("ALTER TABLE rental_items ADD COLUMN released INTEGER DEFAULT 0");
 }
 
+// Migrasi: catatan admin (alasan menolak, dsb.) yang boleh dibaca pelanggan
+const rentalColumns = db.prepare("PRAGMA table_info(rentals)").all();
+
+if (!rentalColumns.some((column) => column.name === "admin_note")) {
+  db.exec("ALTER TABLE rentals ADD COLUMN admin_note TEXT");
+}
+
 console.log("LENSORA DATABASE READY!");
 
 module.exports = db;

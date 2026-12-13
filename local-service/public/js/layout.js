@@ -119,7 +119,7 @@
     { key: "dashboard", label: "Dashboard",   href: "index.html",     icon: "dashboard" },
     { key: "cameras",   label: "Data Kamera", href: "cameras.html",   icon: "camera" },
     { key: "customers", label: "Pelanggan",   href: "customers.html", icon: "users" },
-    { key: "rentals",   label: "Penyewaan",   icon: "clipboard", soon: true },
+    { key: "rentals",   label: "Penyewaan",   href: "rentals.html", icon: "clipboard" },
     { key: "returns",   label: "Pengembalian",icon: "undo", soon: true },
     { key: "payments",  label: "Pembayaran",  icon: "card", soon: true },
     { key: "history",   label: "Riwayat",     icon: "clock", soon: true },

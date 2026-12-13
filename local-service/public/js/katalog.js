@@ -204,9 +204,9 @@
         el("button", { type: "button", "aria-label": "Tambah hari", disabled: state.cart.days >= 30, onclick: () => { state.cart.days++; saveCart(); renderCart(); }, html: icon("plus") })));
     foot.append(days,
       el("div", { class: "total" }, el("span", {}, "Total"), el("strong", {}, rupiah(cartTotal()))),
-      el("button", { class: "btn dark wide", type: "button", onclick: copySummary, html: icon("copy") + "<span>Salin ringkasan pesanan</span>" }),
+      el("button", { class: "btn dark wide", type: "button", onclick: () => { $("#cart").close(); window.LensoraOrder.checkout(); }, html: icon("bag") + "<span>Pesan sekarang</span>" }),
       el("button", { class: "btn ghost wide", type: "button", onclick: () => { state.cart.items = []; saveCart(); renderCartBadge(); renderCart(); } }, "Kosongkan keranjang"),
-      el("p", { class: "note" }, "Kirim ringkasan ini ke admin LENSORA untuk memproses penyewaan."));
+      el("p", { class: "note" }, "Pesanan dikirim ke admin untuk dikonfirmasi. Stok baru dikunci setelah disetujui."));
   }
 
   async function copySummary() {
@@ -283,7 +283,7 @@
     return el("div", { class: "slide" },
       el("div", { class: "slide-text" },
         el("h1", {}, "Sewa kamera profesional untuk setiap momen."),
-        el("p", {}, "Pilih unit, atur lama sewa, lalu kirim ringkasannya ke admin."),
+        el("p", {}, "Pilih unit, atur lama sewa, lalu kirim pesanan. Admin akan mengonfirmasi."),
         el("div", { class: "slide-cta" },
           el("button", { class: "btn gold", type: "button", onclick: () => $("#catalog").scrollIntoView({ behavior: "smooth" }) }, "Lihat katalog"))),
       el("div", { class: "slide-art" }, el("img", { class: "art-logo", src: "img/logo.png", alt: "" })));
@@ -418,6 +418,16 @@
   $("#cartBtn").addEventListener("click", () => { renderCart(); $("#cart").showModal(); });
   $("#cartClose").addEventListener("click", () => $("#cart").close());
   ["#cart", "#detail"].forEach((s) => $(s).addEventListener("click", (e) => { if (e.target === $(s)) $(s).close(); }));
+
+  // dipakai pesan.js (formulir pesan & lacak pesanan)
+  window.LensoraStore = {
+    cart: () => cartLines().map(({ line, cam }) => ({ id: cam.id, name: cam.name, qty: line.qty, rate: rate(cam) })),
+    days: () => state.cart.days,
+    total: cartTotal,
+    clear: () => { state.cart.items = []; saveCart(); renderCartBadge(); },
+    openCart: () => { renderCart(); $("#cart").showModal(); },
+    icon, toast
+  };
 
   loadCart();
   renderHero();   // banner pertama langsung tampil, sisanya menyusul setelah data tiba

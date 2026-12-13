@@ -4,12 +4,37 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const db = require("./db");
+const auth = require("./auth");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static("public"));
+
+// ===============================
+// AKSES: pelanggan masuk lewat katalog, admin lewat /admin
+// ===============================
+
+// Halaman utama = katalog (pelanggan); pintu admin = /admin
+app.get("/", (req, res) => res.redirect("/katalog.html"));
+app.get("/admin", (req, res) => {
+  res.redirect(auth.isAdmin(req) ? "/index.html" : "/login.html");
+});
+
+// Halaman & skrip admin terkunci sebelum berkas statis disajikan
+app.use(auth.guardAdminFiles);
+app.use(express.static("public", { index: false }));
+
+// Login / logout / status sesi
+app.use("/api/admin", auth.router);
+
+// Semua API lain terkunci (default-deny), kecuali yang dipakai pelanggan
+app.use("/api", (req, res, next) => {
+  const open =
+    (req.method === "POST" && (req.path === "/orders" || req.path === "/orders/track")) ||
+    (req.method === "GET" && req.path === "/catalog");
+  return open ? next() : auth.requireAdmin(req, res, next);
+});
 
 // Modul penyewaan + katalog (memanggil cloud-service lewat HTTP)
 app.use("/api", require("./rentals"));
@@ -191,4 +216,7 @@ const PORT = process.env.PORT || 3001;
 
 app.listen(PORT, () => {
   console.log(`LENSORA running at http://localhost:${PORT}`);
+  console.log(auth.locked()
+    ? "Admin: terkunci kata sandi (ADMIN_PASSWORD aktif)"
+    : "Admin: terbuka di http://localhost:" + PORT + "/admin (isi ADMIN_PASSWORD di .env untuk mengunci)");
 });
