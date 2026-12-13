@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dokumentasi API | LENSORA</title>
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+  <style>
+    body { margin: 0; background: #F7F6F2; color: #242622; font-family: -apple-system, "Segoe UI", sans-serif; }
+    .bar { background: #242622; color: #fff; }
+    .bar-in { max-width: 1200px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .bar img { width: 36px; height: 36px; }
+    .bar strong { font-size: 18px; letter-spacing: -.02em; }
+    .bar span { color: #B99A62; font-size: 14px; }
+    .bar a { margin-left: auto; color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid #5a5b55; border-radius: 999px; padding: 8px 16px; }
+    .bar a:hover { border-color: #B99A62; color: #B99A62; }
+    .swagger-ui .topbar { display: none; }
+    .swagger-ui .info .title { color: #242622; }
+    .swagger-ui .opblock-tag { border-bottom-color: #EAE8E1; }
+    #fail { display: none; max-width: 700px; margin: 40px auto; padding: 24px; background: #fff; border: 1px solid #EAE8E1; border-radius: 24px; }
+  </style>
+</head>
+<body>
+  <div class="bar"><div class="bar-in">
+    <img src="img/logo.png" alt="">
+    <strong>LENSORA</strong><span>Dokumentasi API</span>
+    <a href="katalog.html">Kembali ke katalog</a>
+  </div></div>
+  <div id="swagger"></div>
+  <div id="fail"><strong>Swagger UI tidak dapat dimuat.</strong><p>Perlu koneksi internet (library dimuat dari CDN). Spesifikasi mentah ada di <a href="openapi.json">openapi.json</a> dan bisa diimpor ke Postman atau editor.swagger.io.</p></div>
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script>
+    if (window.SwaggerUIBundle) {
+      SwaggerUIBundle({ url: "openapi.json", dom_id: "#swagger", docExpansion: "list", defaultModelsExpandDepth: 0, tagsSorter: "alpha", persistAuthorization: false });
+    } else {
+      document.getElementById("fail").style.display = "block";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1740 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "LENSORA – Camera Rental Management API",
+  "version": "1.0.0",
+  "description": "Dua service yang berkomunikasi lewat HTTP REST.\n\n- **cloud-service** (Express + Neon PostgreSQL + Cloudinary) di-deploy ke Vercel: katalog & stok kamera.\n- **local-service** (Express + SQLite, port 3001): pelanggan, penyewaan, pesanan katalog. Memanggil cloud-service lewat REST (`GET /api/cameras`, `POST /api/cameras/{id}/reserve`, `POST /api/cameras/{id}/release`).\n\nTiap endpoint memakai server yang sesuai (cloud = Vercel, local = localhost:3001). Pilih tag untuk melihat per service."
+ },
+ "servers": [
+  {
+   "url": "http://localhost:3001",
+   "description": "local-service (laptop)"
+  }
+ ],
+ "tags": [
+  {
+   "name": "Cloud – Kamera",
+   "description": "cloud-service di Vercel"
+  },
+  {
+   "name": "Cloud – Stok",
+   "description": "Dipanggil local-service saat pesanan disetujui / dikembalikan"
+  },
+  {
+   "name": "Local – Pelanggan"
+  },
+  {
+   "name": "Local – Penyewaan"
+  },
+  {
+   "name": "Local – Pesanan katalog",
+   "description": "Publik: dipakai halaman katalog pelanggan"
+  },
+  {
+   "name": "Local – Admin & integrasi"
+  },
+  {
+   "name": "Health"
+  }
+ ],
+ "paths": {
+  "/health": {
+   "servers": [
+    {
+     "url": "https://lensora-mu.vercel.app",
+     "description": "cloud-service (Vercel)"
+    }
+   ],
+   "get": {
+    "tags": [
+     "Health"
+    ],
+    "summary": "Cek cloud-service",
+    "responses": {
+     "200": {
+      "description": "Service berjalan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cameras": {
+   "servers": [
+    {
+     "url": "https://lensora-mu.vercel.app",
+     "description": "cloud-service (Vercel)"
+    }
+   ],
+   "get": {
+    "tags": [
+     "Cloud – Kamera"
+    ],
+    "summary": "Daftar semua kamera",
+    "responses": {
+     "200": {
+      "description": "Daftar kamera",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Camera"
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Gagal mengambil data",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Cloud – Kamera"
+    ],
+    "summary": "Tambah kamera + unggah foto (Cloudinary)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name",
+         "brand",
+         "daily_rate",
+         "stock"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "Sony A7 III"
+         },
+         "brand": {
+          "type": "string",
+          "example": "Sony"
+         },
+         "category": {
+          "type": "string",
+          "example": "Mirrorless"
+         },
+         "daily_rate": {
+          "type": "number",
+          "example": 350000
+         },
+         "stock": {
+          "type": "integer",
+          "example": 3
+         },
+         "description": {
+          "type": "string"
+         },
+         "image": {
+          "type": "string",
+          "format": "binary",
+          "description": "JPG/PNG/WebP, maks 4 MB"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Kamera dibuat",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          },
+          "data": {
+           "$ref": "#/components/schemas/Camera"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Data tidak valid / foto salah format",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Gagal menyimpan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cameras/{id}": {
+   "servers": [
+    {
+     "url": "https://lensora-mu.vercel.app",
+     "description": "cloud-service (Vercel)"
+    }
+   ],
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "get": {
+    "tags": [
+     "Cloud – Kamera"
+    ],
+    "summary": "Detail kamera",
+    "responses": {
+     "200": {
+      "description": "Kamera",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Camera"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Cloud – Kamera"
+    ],
+    "summary": "Ubah kamera (foto opsional)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name",
+         "brand",
+         "daily_rate",
+         "stock"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "Sony A7 III"
+         },
+         "brand": {
+          "type": "string",
+          "example": "Sony"
+         },
+         "category": {
+          "type": "string",
+          "example": "Mirrorless"
+         },
+         "daily_rate": {
+          "type": "number",
+          "example": 350000
+         },
+         "stock": {
+          "type": "integer",
+          "example": 3
+         },
+         "description": {
+          "type": "string"
+         },
+         "image": {
+          "type": "string",
+          "format": "binary",
+          "description": "JPG/PNG/WebP, maks 4 MB"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Kamera diperbarui",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          },
+          "data": {
+           "$ref": "#/components/schemas/Camera"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Data tidak valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Cloud – Kamera"
+    ],
+    "summary": "Hapus kamera + fotonya",
+    "responses": {
+     "200": {
+      "description": "Terhapus",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cameras/{id}/reserve": {
+   "servers": [
+    {
+     "url": "https://lensora-mu.vercel.app",
+     "description": "cloud-service (Vercel)"
+    }
+   ],
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "post": {
+    "tags": [
+     "Cloud – Stok"
+    ],
+    "summary": "Kurangi stok (atomik)",
+    "description": "Satu perintah SQL `UPDATE ... WHERE stock >= qty`, aman dari dua pesanan bersamaan. Dipanggil local-service saat admin menyetujui pesanan.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StockChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Stok dikurangi",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          },
+          "data": {
+           "$ref": "#/components/schemas/Camera"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "ID/jumlah tidak valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Kamera tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Stok tidak cukup",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          },
+          "available": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cameras/{id}/release": {
+   "servers": [
+    {
+     "url": "https://lensora-mu.vercel.app",
+     "description": "cloud-service (Vercel)"
+    }
+   ],
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "post": {
+    "tags": [
+     "Cloud – Stok"
+    ],
+    "summary": "Kembalikan stok",
+    "description": "Dipanggil local-service saat kamera dikembalikan atau pesanan aktif dibatalkan.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StockChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Stok dikembalikan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          },
+          "data": {
+           "$ref": "#/components/schemas/Camera"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "ID/jumlah tidak valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Kamera tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/customers": {
+   "get": {
+    "tags": [
+     "Local – Pelanggan"
+    ],
+    "summary": "Daftar pelanggan",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka.",
+    "responses": {
+     "200": {
+      "description": "Daftar pelanggan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Customer"
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Belum masuk",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Local – Pelanggan"
+    ],
+    "summary": "Tambah pelanggan",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CustomerInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Dibuat",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CustomerResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Nama dan nomor telepon wajib diisi",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/customers/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "get": {
+    "tags": [
+     "Local – Pelanggan"
+    ],
+    "summary": "Detail pelanggan",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka.",
+    "responses": {
+     "200": {
+      "description": "Pelanggan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Customer"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Local – Pelanggan"
+    ],
+    "summary": "Ubah pelanggan",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CustomerInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Diperbarui",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CustomerResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Data tidak valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Local – Pelanggan"
+    ],
+    "summary": "Hapus pelanggan",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka. Ditolak (409) bila pelanggan punya riwayat penyewaan.",
+    "responses": {
+     "200": {
+      "description": "Dihapus",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Masih punya riwayat penyewaan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/rentals": {
+   "get": {
+    "tags": [
+     "Local – Penyewaan"
+    ],
+    "summary": "Daftar penyewaan",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka.",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "$ref": "#/components/schemas/RentalStatus"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "description": "Cari kode / nama pelanggan",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Daftar penyewaan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Rental"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Local – Penyewaan"
+    ],
+    "summary": "Admin membuat penyewaan langsung aktif",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka. Stok di cloud-service langsung dikurangi lewat `POST /api/cameras/{id}/reserve`.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RentalInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Dibuat",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RentalResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Input tidak valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Pelanggan tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Stok tidak cukup",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "cloud-service error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "cloud-service tidak dapat dihubungi",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/rentals/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "get": {
+    "tags": [
+     "Local – Penyewaan"
+    ],
+    "summary": "Detail penyewaan",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka.",
+    "responses": {
+     "200": {
+      "description": "Penyewaan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Rental"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Local – Penyewaan"
+    ],
+    "summary": "Ubah status penyewaan",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka.\n\nAlur: `pending → active` (setujui, stok -), `pending → rejected` (tolak), `active → returned` (kembali, stok +), `pending/active → cancelled` (batal, stok + bila sudah dikurangi).",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "status"
+        ],
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "active",
+           "rejected",
+           "returned",
+           "cancelled"
+          ]
+         },
+         "admin_note": {
+          "type": "string",
+          "maxLength": 200
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Status diperbarui",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RentalResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Status tidak valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Perpindahan status tidak diizinkan / stok tidak cukup",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "cloud-service tidak dapat dihubungi",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Local – Penyewaan"
+    ],
+    "summary": "Hapus penyewaan",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka. Bila status `active`, stok dikembalikan ke cloud-service dulu. 409 bila sedang diproses.",
+    "responses": {
+     "200": {
+      "description": "Dihapus",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/catalog": {
+   "get": {
+    "tags": [
+     "Local – Pesanan katalog"
+    ],
+    "summary": "Katalog kamera (diteruskan dari cloud-service)",
+    "description": "Publik. local-service memanggil `GET /api/cameras` di cloud-service.",
+    "responses": {
+     "200": {
+      "description": "Daftar kamera",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Camera"
+         }
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "cloud-service tidak dapat dihubungi",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/orders": {
+   "post": {
+    "tags": [
+     "Local – Pesanan katalog"
+    ],
+    "summary": "Pelanggan membuat pesanan (status pending)",
+    "description": "Publik, tanpa akun. Pelanggan dicari/dibuat dari nomor HP. Harga dan stok diambil dari cloud-service (`GET /api/cameras/{id}`); harga dari klien diabaikan. Stok baru berkurang setelah admin menyetujui. Maksimal 3 pesanan pending per pelanggan.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Pesanan terkirim",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          },
+          "data": {
+           "$ref": "#/components/schemas/PublicOrder"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Validasi gagal (per kolom di `errors`)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          },
+          "errors": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Terlalu banyak pesanan menunggu",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "cloud-service tidak dapat dihubungi",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/orders/track": {
+   "post": {
+    "tags": [
+     "Local – Pesanan katalog"
+    ],
+    "summary": "Cek status pesanan",
+    "description": "Publik. Kode pesanan + nomor HP harus cocok; nomor dikirim lewat body, bukan URL.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "code",
+         "phone"
+        ],
+        "properties": {
+         "code": {
+          "type": "string",
+          "example": "LNS-20261213-AB12CD"
+         },
+         "phone": {
+          "type": "string",
+          "example": "081234567890"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Status pesanan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PublicOrder"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Pesanan tidak ditemukan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/integration/status": {
+   "get": {
+    "tags": [
+     "Local – Admin & integrasi"
+    ],
+    "summary": "Status koneksi local-service ke cloud-service",
+    "description": "Bila ADMIN_PASSWORD diisi di .env, endpoint ini butuh cookie sesi admin (login lewat `POST /api/admin/login`). Bila tidak diisi, terbuka.",
+    "responses": {
+     "200": {
+      "description": "cloud-service online",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "cloud_service": {
+           "type": "string",
+           "example": "online"
+          },
+          "cloud_url": {
+           "type": "string"
+          },
+          "latency_ms": {
+           "type": "integer"
+          },
+          "detail": {
+           "$ref": "#/components/schemas/Health"
+          }
+         }
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "cloud-service offline",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/me": {
+   "get": {
+    "tags": [
+     "Local – Admin & integrasi"
+    ],
+    "summary": "Status sesi admin",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "admin": {
+           "type": "boolean"
+          },
+          "locked": {
+           "type": "boolean",
+           "description": "true bila ADMIN_PASSWORD diaktifkan"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/login": {
+   "post": {
+    "tags": [
+     "Local – Admin & integrasi"
+    ],
+    "summary": "Masuk admin (hanya bila ADMIN_PASSWORD diisi)",
+    "description": "Mengirim cookie `lensora_admin` (HttpOnly, SameSite=Strict, 8 jam). 5 kali salah → 429 selama 5 menit.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "password"
+        ],
+        "properties": {
+         "password": {
+          "type": "string",
+          "format": "password"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Berhasil masuk",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kata sandi salah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Terlalu banyak percobaan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/logout": {
+   "post": {
+    "tags": [
+     "Local – Admin & integrasi"
+    ],
+    "summary": "Keluar admin",
+    "responses": {
+     "200": {
+      "description": "Berhasil keluar",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Message": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string"
+     }
+    }
+   },
+   "Error": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string",
+      "example": "Pesan kesalahan"
+     }
+    }
+   },
+   "Health": {
+    "type": "object",
+    "properties": {
+     "application": {
+      "type": "string",
+      "example": "LENSORA"
+     },
+     "service": {
+      "type": "string",
+      "example": "Camera Catalog API"
+     },
+     "status": {
+      "type": "string",
+      "example": "running"
+     }
+    }
+   },
+   "Camera": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "brand": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "daily_rate": {
+      "type": "string",
+      "description": "NUMERIC dari PostgreSQL (string)",
+      "example": "350000.00"
+     },
+     "stock": {
+      "type": "integer"
+     },
+     "image_url": {
+      "type": "string",
+      "nullable": true
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "StockChange": {
+    "type": "object",
+    "required": [
+     "quantity"
+    ],
+    "properties": {
+     "quantity": {
+      "type": "integer",
+      "minimum": 1,
+      "example": 1
+     }
+    }
+   },
+   "Customer": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string",
+      "nullable": true
+     },
+     "address": {
+      "type": "string",
+      "nullable": true
+     },
+     "identity_number": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     }
+    }
+   },
+   "CustomerInput": {
+    "type": "object",
+    "required": [
+     "name",
+     "phone"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "example": "Budi Santoso"
+     },
+     "phone": {
+      "type": "string",
+      "example": "081234567890"
+     },
+     "email": {
+      "type": "string"
+     },
+     "address": {
+      "type": "string"
+     },
+     "identity_number": {
+      "type": "string"
+     }
+    }
+   },
+   "CustomerResult": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string"
+     },
+     "data": {
+      "$ref": "#/components/schemas/Customer"
+     }
+    }
+   },
+   "RentalStatus": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "active",
+     "returned",
+     "rejected",
+     "cancelled"
+    ]
+   },
+   "RentalItemInput": {
+    "type": "object",
+    "required": [
+     "camera_id",
+     "quantity"
+    ],
+    "properties": {
+     "camera_id": {
+      "type": "integer",
+      "example": 1
+     },
+     "quantity": {
+      "type": "integer",
+      "minimum": 1,
+      "example": 1
+     }
+    }
+   },
+   "RentalInput": {
+    "type": "object",
+    "required": [
+     "customer_id",
+     "start_date",
+     "end_date",
+     "items"
+    ],
+    "properties": {
+     "customer_id": {
+      "type": "integer"
+     },
+     "start_date": {
+      "type": "string",
+      "format": "date",
+      "example": "2026-12-20"
+     },
+     "end_date": {
+      "type": "string",
+      "format": "date",
+      "example": "2026-12-22"
+     },
+     "notes": {
+      "type": "string"
+     },
+     "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+       "$ref": "#/components/schemas/RentalItemInput"
+      }
+     }
+    }
+   },
+   "RentalItem": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "camera_id": {
+      "type": "integer"
+     },
+     "camera_name": {
+      "type": "string"
+     },
+     "quantity": {
+      "type": "integer"
+     },
+     "daily_rate": {
+      "type": "number"
+     },
+     "subtotal": {
+      "type": "number"
+     }
+    }
+   },
+   "Rental": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "rental_code": {
+      "type": "string",
+      "example": "LNS-20261213-AB12CD"
+     },
+     "customer_id": {
+      "type": "integer"
+     },
+     "customer_name": {
+      "type": "string"
+     },
+     "customer_phone": {
+      "type": "string"
+     },
+     "start_date": {
+      "type": "string",
+      "format": "date"
+     },
+     "end_date": {
+      "type": "string",
+      "format": "date"
+     },
+     "days": {
+      "type": "integer"
+     },
+     "status": {
+      "$ref": "#/components/schemas/RentalStatus"
+     },
+     "total_amount": {
+      "type": "number"
+     },
+     "notes": {
+      "type": "string",
+      "nullable": true
+     },
+     "admin_note": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RentalItem"
+      }
+     }
+    }
+   },
+   "RentalResult": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string"
+     },
+     "data": {
+      "$ref": "#/components/schemas/Rental"
+     }
+    }
+   },
+   "OrderInput": {
+    "type": "object",
+    "required": [
+     "name",
+     "phone",
+     "start_date",
+     "days",
+     "items"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 2,
+      "example": "Budi Santoso"
+     },
+     "phone": {
+      "type": "string",
+      "example": "081234567890"
+     },
+     "start_date": {
+      "type": "string",
+      "format": "date",
+      "example": "2026-12-20"
+     },
+     "days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "example": 3
+     },
+     "notes": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+       "$ref": "#/components/schemas/RentalItemInput"
+      }
+     }
+    }
+   },
+   "PublicOrder": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "status": {
+      "$ref": "#/components/schemas/RentalStatus"
+     },
+     "start_date": {
+      "type": "string"
+     },
+     "end_date": {
+      "type": "string"
+     },
+     "days": {
+      "type": "integer"
+     },
+     "total_amount": {
+      "type": "number"
+     },
+     "admin_note": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "camera_name": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        },
+        "daily_rate": {
+         "type": "number"
+        },
+        "subtotal": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
